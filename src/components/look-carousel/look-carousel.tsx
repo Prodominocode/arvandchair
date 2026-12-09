@@ -49,8 +49,8 @@ const fa = new Intl.NumberFormat('fa-IR')
 const toNum = (s: string) =>
   Number(s.replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 1776)).replace(/[^\d]/g, ''))
 
-/** نسخه‌ی سایدبار جزئیات (نسخه‌ی clean) برای A/B تست؛ a = نسخه‌ی فعلی صفحه‌ی اصلی */
-export type SidebarVariant = 'a' | 'b'
+/** حداکثر تعداد عکس‌های جزئی هر صندلی (علاوه بر عکس اصلی) در حالت فوکوس و سایدبار */
+const MAX_DETAILS = 3
 
 type LookCarouselProps = {
   looks: Look[]
@@ -78,7 +78,6 @@ type LookCarouselProps = {
   headerTone?: 'light' | 'dark'
   /** تعداد تصاویر بندانگشتیِ قابل‌کلیک زیر مشخصات سایدبار (۲ ستونه)؛ از ابتدای looks برداشته می‌شود */
   thumbnails?: number
-  sidebarVariant?: SidebarVariant
   /** نوار کنترل زیر کاروسل (فلش‌ها، نوار بخش‌بندی‌شده، توقف/پخش)؛ فقط در نسخه‌ی clean */
   controls?: boolean
   /** مدت هر اسلاید به ثانیه برای پخش خودکار (نیازمند `controls`)؛ ۰ = خاموش */
@@ -105,7 +104,6 @@ export function LookCarousel({
   headerTone,
   heading,
   thumbnails = 0,
-  sidebarVariant = 'a',
   controls = false,
   autoplay = 0,
 }: LookCarouselProps) {
@@ -115,8 +113,8 @@ export function LookCarousel({
   const exitOnInteract = full
   /** clean: در حالت فوکوس هم با درگ می‌شود اسلایدها را چرخاند (full با درگ از فوکوس خارج می‌شود) */
   const dragInFocus = !full
-  /** نسخه‌ی B سایدبار: درگ در فوکوس روی نماهای همان محصول، اسکرول صفحه تصاویر را جابه‌جا نمی‌کند، سایدبار روی هدر و با اسکرول صفحه بسته می‌شود */
-  const isB = !full && sidebarVariant === 'b'
+  /** clean: درگ در فوکوس روی نماهای همان محصول، اسکرول صفحه تصاویر را جابه‌جا نمی‌کند، سایدبار روی هدر و با اسکرول صفحه بسته می‌شود */
+  const isB = !full
   const L = { ...DEFAULT_LABELS, ...labels }
   const count = looks.length
   /** صندلی‌هایی که عکس‌های جزئی‌شان وارد صحنه شده (تنبل: فقط بعد از اولین فوکوس روی هر صندلی) */
@@ -124,9 +122,9 @@ export function LookCarousel({
   const items = useMemo<SceneItem[]>(() => {
     const list: SceneItem[] = looks.map((l, chair) => ({ src: l.src, chair, slot: 0 }))
     for (const chair of detailChairs) {
-      ;(looks[chair]?.gallery ?? []).forEach((g, k) =>
-        list.push({ src: g.src, chair, slot: k + 1 }),
-      )
+      ;(looks[chair]?.gallery ?? [])
+        .slice(0, MAX_DETAILS)
+        .forEach((g, k) => list.push({ src: g.src, chair, slot: k + 1 }))
     }
     return list
   }, [looks, detailChairs])
@@ -170,7 +168,7 @@ export function LookCarousel({
     // clean: در فوکوس، عکس‌های همین صندلی (اصلی + جزئی) می‌چرخند؛ full: همان صندلی‌های مجاور
     const idx = mod(Math.round(engine.state.pos), count)
     if (!full) {
-      engine.focusOn(1 + (looks[idx]?.gallery?.length ?? 0))
+      engine.focusOn(1 + Math.min(MAX_DETAILS, looks[idx]?.gallery?.length ?? 0))
       setDetailChairs((prev) => (prev.includes(idx) ? prev : [...prev, idx]))
     } else engine.focusOn()
     setFocused(true)
@@ -355,7 +353,12 @@ export function LookCarousel({
 
   const look = looks[active] ?? looks[0]!
   const thumbs = looks.slice(0, thumbnails)
-  const gallery = look.gallery ?? []
+  const gallery = (look.gallery ?? []).slice(0, MAX_DETAILS)
+  /** تامبنیل‌های سایدبار در حالت فوکوس: عکس اصلی (اسلات ۰) + حداکثر ۳ عکس جزئی، هم‌ترتیب با لیست محلی صحنه */
+  const details =
+    gallery.length > 0
+      ? [{ src: look.src, alt: look.name, title: look.caption || look.name }, ...gallery]
+      : []
   const priced = look.items.every((it) => it.price)
   const total = look.items.reduce((sum, it) => sum + toNum(it.price ?? ''), 0)
 
@@ -366,7 +369,6 @@ export function LookCarousel({
       aria-label={ariaLabel}
       dir="ltr"
       data-header-tone={headerTone}
-      data-sidebar-variant={full ? undefined : sidebarVariant}
       onKeyDown={(e) => {
         // Esc از هرجای بخش (از جمله دکمه‌ی بستن که فوکوس کیبورد را در حالت فوکوس دارد)
         if (e.key === 'Escape' && focused) exitFocus()
@@ -688,12 +690,12 @@ export function LookCarousel({
               ))}
             </dl>
 
-            {gallery.length > 0 ? (
+            {details.length > 0 ? (
               <ul
                 aria-label={L.details}
                 className="mt-8 grid shrink-0 grid-cols-1 gap-y-6 md:mt-10 md:gap-y-8"
               >
-                {gallery.map((g, i) => (
+                {details.map((g, i) => (
                   <li
                     key={`${g.src}-${i}`}
                     className="transition-[transform,opacity] duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none"
@@ -705,13 +707,13 @@ export function LookCarousel({
                   >
                     {(() => {
                       // کلیک: همین عکس در کاروسل بالا (حالت فوکوس) به مرکز می‌آید
-                      const current = localActive === i + 1
+                      const current = localActive === i
                       return (
                         <button
                           type="button"
                           aria-label={g.alt}
                           aria-pressed={current}
-                          onClick={() => engine.goTo(i + 1)}
+                          onClick={() => engine.goTo(i)}
                           className="group block w-full cursor-pointer text-start"
                         >
                           <span

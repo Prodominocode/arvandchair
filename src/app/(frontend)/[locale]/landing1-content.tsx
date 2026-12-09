@@ -17,20 +17,19 @@ import {
   SCROLL_TRIGGER,
 } from '@/lib/motion/scroll-tokens'
 import { Button } from '@/components/ui/button'
-import type { SidebarVariant } from '@/components/look-carousel/look-carousel'
 import type { Look } from '@/components/look-carousel/looks'
 import { ChairCarouselSection } from './chair-carousel-section'
-import { ShowcaseSection, type ShowcaseProduct } from './showcase-section'
+import type { HomeShowcase } from '@/lib/data/home-showcase'
+import { ShowcaseSection } from './showcase-section'
 import { StoriesSection, type StoryItem } from './stories-section'
 
 type Props = {
   locale: AppLocale
-  products: ShowcaseProduct[]
+  /** ویترین (از پنل ادمین) — eyebrow/linkLabel خالی یعنی متن پیش‌فرض i18n */
+  showcase: HomeShowcase
   stories: StoryItem[]
   /** اسلایدهای کاروسل صندلی (از پنل ادمین) */
   chairs: Look[]
-  /** نسخه‌ی سایدبار کاروسل صندلی برای A/B تست (پیش‌فرض a) */
-  sidebarVariant?: SidebarVariant
 }
 
 /** هر کلمه را در یک span مجزا برای Stagger می‌پیچد، اما خودِ حروف داخل هر کلمه دست‌نخورده
@@ -55,7 +54,7 @@ function splitWords(el: HTMLElement) {
   return words
 }
 
-export function Landing1Content({ locale, products, stories, chairs, sidebarVariant }: Props) {
+export function Landing1Content({ locale, showcase, stories, chairs }: Props) {
   const t = useTranslations('Landing1')
 
   const rootRef = useRef<HTMLDivElement>(null)
@@ -401,9 +400,9 @@ export function Landing1Content({ locale, products, stories, chairs, sidebarVari
 
       {/* Showcase — دسکتاپ: Pin+Snap دو ستونه، موبایل: Pin+Snap دو ردیفه (داخل خودِ کامپوننت) */}
       <ShowcaseSection
-        products={products}
-        eyebrow={t('showcase.eyebrow')}
-        linkLabel={t('showcase.linkLabel')}
+        products={showcase.items}
+        eyebrow={showcase.eyebrow || t('showcase.eyebrow')}
+        linkLabel={showcase.linkLabel || t('showcase.linkLabel')}
         locale={locale}
       />
 
@@ -440,7 +439,7 @@ export function Landing1Content({ locale, products, stories, chairs, sidebarVari
       </section>
 
       {/* کاروسل سه‌بعدی صندلی — زمینه هم‌رنگ سایت (surface-mist) */}
-      <ChairCarouselSection locale={locale} chairs={chairs} sidebarVariant={sidebarVariant} />
+      <ChairCarouselSection locale={locale} chairs={chairs} />
 
       {/* Stories — داستان/ویژگی محصولات با تصاویر واقعی (نه نقل‌قول مشتریان) */}
       <StoriesSection

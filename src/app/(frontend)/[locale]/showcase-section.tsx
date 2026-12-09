@@ -10,20 +10,6 @@ import { ScrollToPlugin } from 'gsap/ScrollToPlugin'
 import { Link } from '@/i18n/navigation'
 import type { AppLocale } from '@/i18n/routing'
 
-export const SHOWCASE_LEFT_IMAGES = [
-  '/images/landing1/product_slide01_pc.webp',
-  '/images/landing1/product_slide02_pc.webp',
-  '/images/landing1/product_slide03_pc.webp',
-  '/images/landing1/product_slide04_pc.webp',
-]
-
-export const SHOWCASE_RIGHT_IMAGES = [
-  '/images/landing1/product_01_03_pc.webp',
-  '/images/landing1/product_02_03_pc.webp',
-  '/images/landing1/product_03_03_pc.webp',
-  '/images/landing1/product_04_03_pc.webp',
-]
-
 // قرارداد اسکرول‌بیس این سکشن، برخلاف بقیه‌ی صفحه، الگوی `pin` توکن‌های
 // src/lib/motion/scroll-tokens.ts نیست — یک Pin+Snap+Handoff دستی و تک‌منظوره است (طبق تصمیم
 // «دقیقاً مثل رفرنس»)، چون هندسه‌ی آن (اسنپ بین N فریم، Handoff دستی روی wheel) با پیش‌فرض
@@ -38,7 +24,16 @@ const FEATHER_PX = 8
 const DIM_MAX = 0.3
 const TOUCH_HANDOFF_THRESHOLD = 6
 
-export type ShowcaseProduct = { id: string; title: string; description: string; href: string }
+export type ShowcaseProduct = {
+  id: string
+  title: string
+  description: string
+  href: string
+  /** صحنه‌ی اتمسفریک — ستون چپ دسکتاپ / نیمه‌ی بالای موبایل */
+  sceneImage: string
+  /** برش تمیز محصول — ستون راست دسکتاپ / نیمه‌ی پایین موبایل */
+  productImage: string
+}
 
 type Props = { products: ShowcaseProduct[]; eyebrow: string; linkLabel: string; locale: AppLocale }
 
@@ -353,7 +348,7 @@ export function ShowcaseSection({ products, eyebrow, linkLabel, locale }: Props)
                     data-index={i}
                   >
                     <Image
-                      src={SHOWCASE_LEFT_IMAGES[i % SHOWCASE_LEFT_IMAGES.length]!}
+                      src={product.sceneImage}
                       alt=""
                       fill
                       sizes="50vw"
@@ -378,7 +373,7 @@ export function ShowcaseSection({ products, eyebrow, linkLabel, locale }: Props)
                   >
                     <div className="relative min-h-0 flex-1 p-8 md:p-12">
                       <Image
-                        src={SHOWCASE_RIGHT_IMAGES[i % SHOWCASE_RIGHT_IMAGES.length]!}
+                        src={product.productImage}
                         alt={product.title}
                         fill
                         sizes="40vw"
@@ -441,7 +436,7 @@ export function ShowcaseSection({ products, eyebrow, linkLabel, locale }: Props)
                   data-index={i}
                 >
                   <Image
-                    src={SHOWCASE_LEFT_IMAGES[i % SHOWCASE_LEFT_IMAGES.length]!}
+                    src={product.sceneImage}
                     alt=""
                     fill
                     sizes="100vw"
@@ -466,7 +461,7 @@ export function ShowcaseSection({ products, eyebrow, linkLabel, locale }: Props)
                 >
                   <div className="relative min-h-0 flex-1 p-4">
                     <Image
-                      src={SHOWCASE_RIGHT_IMAGES[i % SHOWCASE_RIGHT_IMAGES.length]!}
+                      src={product.productImage}
                       alt={product.title}
                       fill
                       sizes="100vw"

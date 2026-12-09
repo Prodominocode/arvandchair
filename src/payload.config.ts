@@ -18,6 +18,7 @@ import { QuoteRequests } from './collections/QuoteRequests'
 import { Testimonials } from './collections/Testimonials'
 import { Users } from './collections/Users'
 import { HomeCarousel } from './globals/HomeCarousel'
+import { HomeShowcase } from './globals/HomeShowcase'
 import { SiteSettings } from './globals/SiteSettings'
 import { migrations } from './migrations'
 
@@ -45,7 +46,7 @@ export default buildConfig({
     Pages,
     QuoteRequests,
   ],
-  globals: [SiteSettings, HomeCarousel],
+  globals: [SiteSettings, HomeCarousel, HomeShowcase],
   editor: lexicalEditor(),
   localization: {
     locales: ['fa', 'en'],

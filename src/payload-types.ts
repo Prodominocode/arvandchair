@@ -110,10 +110,12 @@ export interface Config {
   globals: {
     'site-settings': SiteSetting;
     'home-carousel': HomeCarousel;
+    'home-showcase': HomeShowcase;
   };
   globalsSelect: {
     'site-settings': SiteSettingsSelect<false> | SiteSettingsSelect<true>;
     'home-carousel': HomeCarouselSelect<false> | HomeCarouselSelect<true>;
+    'home-showcase': HomeShowcaseSelect<false> | HomeShowcaseSelect<true>;
   };
   locale: 'fa' | 'en';
   widgets: {
@@ -1053,6 +1055,49 @@ export interface HomeCarousel {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "home-showcase".
+ */
+export interface HomeShowcase {
+  id: number;
+  /**
+   * خالی = «کالکشن» / «Collection».
+   */
+  eyebrow?: string | null;
+  /**
+   * خالی = «مشاهده‌ی محصول» / «View product».
+   */
+  linkLabel?: string | null;
+  /**
+   * ترتیب ردیف‌ها همان ترتیب نمایش است. اگر هیچ فریمی ثبت نشود، مقادیر پیش‌فرض سایت نمایش داده می‌شود.
+   */
+  items?:
+    | {
+        title: string;
+        description?: string | null;
+        /**
+         * دکمه به صفحه‌ی این محصول می‌رود.
+         */
+        product?: (number | null) | Product;
+        /**
+         * فقط وقتی محصول انتخاب نشده؛ مثلاً /products. خالی = /products.
+         */
+        link?: string | null;
+        /**
+         * عکس صندلی در فضا؛ تمام‌قد و Cover نمایش داده می‌شود (حدوداً عمودی).
+         */
+        sceneImage: number | Media;
+        /**
+         * برش تمیز محصول، ترجیحاً PNG/WebP با پس‌زمینه‌ی شفاف.
+         */
+        productImage: number | Media;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "site-settings_select".
  */
 export interface SiteSettingsSelect<T extends boolean = true> {
@@ -1129,6 +1174,28 @@ export interface HomeCarouselSelect<T extends boolean = true> {
               swatch?: T;
               id?: T;
             };
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "home-showcase_select".
+ */
+export interface HomeShowcaseSelect<T extends boolean = true> {
+  eyebrow?: T;
+  linkLabel?: T;
+  items?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        product?: T;
+        link?: T;
+        sceneImage?: T;
+        productImage?: T;
         id?: T;
       };
   updatedAt?: T;
